@@ -1,0 +1,6 @@
+PASS  externality thresholds | 49 coefficients, 17 allocations per model
+PASS  Lindahl | 567 coalition-level tests, rates 2,3,1
+PASS  Pigouvian loss and transfer feasibility | 666 cases, 1998 fee tests
+PASS  replica radii | 68880 imbalanced count pairs, 120 economies, both endpoints
+PASS  labelled profiles | 16275 screened, 9 in core
+PASS  deterministic figures | loss.tex, bands.tex

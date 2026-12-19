@@ -1,0 +1,422 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,top=1.02in,bottom=1.02in,left=1.08in,right=1.08in,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype,xcolor,tikz,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{172F48}
+\definecolor{tealblue}{HTML}{00766E}
+\definecolor{rust}{HTML}{B44522}
+\definecolor{mist}{HTML}{D2E2E5}
+\hypersetup{pdftitle={Prices, spillovers and the last blocking coalition},pdfsubject={Welfare theorems and finite replica economies}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Prices, spillovers and the last blocking coalition}
+\fancyhead[R]{\small\color{tealblue}Welfare economics}
+\fancyfoot[C]{\small\thepage}
+\newcommand{\R}{\mathbb R}
+\newcommand{\id}[1]{\texttt{#1}}
+\newcommand{\parthead}[1]{\section[#1]{\color{ink}#1}}
+\newcommand{\lead}[1]{\par\medskip\noindent{\bfseries\color{tealblue}#1}\enspace}
+\newcommand{\result}[1]{\par\medskip\noindent{\bfseries\color{ink}#1.}\enspace}
+\newcommand{\captext}[1]{\par\smallskip\noindent{\small #1\par}}
+\newcommand{\record}[2]{\id{#1}& #2\\[3.1pt]}
+\newcommand{\rechead}{\small\renewcommand{\arraystretch}{1.14}\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.28\linewidth}>{\raggedright\arraybackslash}p{.68\linewidth}@{}}\toprule
+Lean declaration & Hypotheses in addition to the conventions above\\\midrule}
+\setlength{\parskip}{3pt}\setlength{\parindent}{1em}
+\linespread{1.08}\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\noindent{\color{tealblue}\bfseries WELFARE ECONOMICS\hfill FORMAL THEORY}\par
+\vspace{7pt}\hrule height .7pt\vspace{17pt}
+\noindent{\huge\bfseries\color{ink}Prices, spillovers and the last\\[3pt]blocking coalition\par}
+\vspace{9pt}
+\noindent{\large Supporting prices and exact core bounds in finite economies\par}
+\vspace{15pt}
+\noindent{\bfseries Abstract}\par
+\noindent
+How much of a payment can survive coalition formation even when a competitive market would pay zero? In a pool of $r$ suppliers and $r$ users of a signed service, each member pays a quadratic cost $kq^2$ for an imbalance $q$. Every core payoff is constant within type. The two payoffs are $t$ and $-t$, where
+\[
+                     |t|\leq\frac{k}{2r-1}.
+\]
+A coalition missing one member determines each endpoint. If this premium enters a marginal damage charge as an additive error, the largest welfare loss is exactly $k/[4(2r-1)^2]$ with the same cost curvature. We place these calculations alongside two welfare theorems, explicit failures with spillovers, and a Lindahl core theorem. The proofs in Lean use real prices and arbitrary finite populations. Rational enumerations check examples independently.
+\parthead{What does a price rule out?}
+At a competitive allocation, someone who strictly prefers another bundle must be unable to afford it. The harder question concerns someone who is indifferent. A strict budget saving by this person could finance another person's improvement. Local nonsatiation closes this loophole. The same reasoning works for public services if the bills of a departing coalition fit within the cost of its project.
+
+A different obstacle arises when other people's actions change the bundles being compared. We isolate the failure with one commodity, then study a corrective payment and the gains from renegotiating it. In the last part, the imprecision of a payment has a concrete source. A finite group can resist a competitive price because a blocking coalition can remove only whole members.
+
+\lead{Scope}The general results are conditional on equilibrium or on an efficient target. The quantitative bounds concern two specified quadratic economies. The link between them is a stated pricing rule. We make no claim that coalitions generally choose that rule.
+\newpage
+\parthead{The expenditure argument}
+Let $I$ be finite. A consumer chooses $x\in X$ with utility $u_i(x)$, expenditure $c_i(x)$ and income $w_i$. Write
+\[
+ B_i(x)\quad\Longleftrightarrow\quad c_i(x)\le w_i
+ \ \text{ and }\ \forall y,\quad c_i(y)\le w_i\ \Longrightarrow\ u_i(y)\le u_i(x).
+\]
+If $a\succeq_i b$ exactly when $u_i(b)\le u_i(a)$, this is the best-bundle condition for the preference relation. This representation step is the interface to the consumer problem in \href{https://formal-economics.github.io/topics/demand/}{Formal Economics, Consumer demand and duality}. We assume representation and allow ties. If all agents weakly prefer a feasible alternative, Theorem 1 implies everyone is indifferent. Admissibility restrictions can be encoded in the type $X$.
+
+\result{Lemma 1 (the bill for indifference)}
+Let $X$ be topological, $c_i$ continuous and $B_i(x)$ true. Suppose every $y$ lies in the closure of $\{z:u_i(z)>u_i(y)\}$. Then
+\[
+ u_i(y)\ge u_i(x)\Longrightarrow c_i(y)\ge w_i,\qquad
+ u_i(y)>u_i(x)\Longrightarrow c_i(y)>w_i .
+\]
+\begin{proof}
+If $c_i(y)<w_i$, the open strict budget contains $y$, hence contains a strictly better $z$. This contradicts optimality. The second implication follows directly from the closed budget condition.
+\end{proof}
+Call weak improvement for everyone in a set $S$, with strict improvement for at least one member, a \emph{gain} on $S$. Summation of the lemma gives strict excess expenditure over $\sum_{i\in S}w_i$ for every such gain.
+
+\result{Theorem 1 (first welfare theorem)}
+Let $E$ be a real normed space, $d:X\to E$ continuous, $p$ continuous linear and $c_i=p\circ d$. Let $e$ denote aggregate resources, $Y$ the set of possible net outputs and $z\in Y$ an output maximizing $p$ on $Y$. Suppose
+\[
+ \sum_i d(x_i)=e+z,\qquad \sum_i w_i=p(e+z).
+\]
+If all consumers satisfy Lemma 1, the allocation is feasible and Pareto efficient among all $y$ with $\sum_i d(y_i)-e\in Y$.
+\begin{proof}
+A gain would give $p(\sum_i d(y_i))>p(e+z)$, hence $p(\sum_i d(y_i)-e)>p(z)$. The alternative output is feasible, contradicting profit maximization.
+\end{proof}
+The proof allows arbitrary production sets. With $Y=\{0\}$ it gives pure exchange. No choice of ownership shares matters beyond the displayed income identity.
+\newpage
+\parthead{Recovering a common price}
+We now start from an efficient exchange allocation. For a target $x_i\in D_i\subseteq E$, define
+\[
+ W_i=\{y\in D_i:u_i(y)\ge u_i(x_i)\},\qquad
+ P_i=\{y\in D_i:u_i(y)>u_i(x_i)\}.
+\]
+The assumptions are local to these contours. Each $W_i$ is convex and $P_i$ is open in the ambient space. A mixture of a point of $P_i$ and a point of $W_i$ lies in $P_i$ whenever the former has positive weight. At least one $P_i$ is nonempty. The ambient openness condition matters at the boundary of a consumption set.
+
+\result{Theorem 2 (second welfare theorem)}
+Let $\sum_i x_i=\sum_i e_i=e$. Suppose no gain on $I$ totals $e$. Under the contour assumptions there is a nonzero continuous linear $p$ and there are transfers $t_i$ summing to zero such that
+\[
+ p(x_i)=p(e_i)+t_i,\qquad
+ y\in D_i,\quad p(y)\le p(e_i)+t_i\ \Longrightarrow\ u_i(y)\le u_i(x_i).
+\]
+\begin{proof}
+Consider the set of aggregate bundles capable of delivering a gain,
+\[
+ G=\left\{\sum_i y_i : y_i\in W_i\ \text{for all }i,\quad y_j\in P_j
+    \ \text{for some }j\right\}.
+\]
+Take two witnesses. A convex combination with positive weight on the first preserves its strict member by the mixture assumption. At weight zero use the second witness. Thus $G$ is convex. For any witness, keep everyone except one strict member fixed. Translating that member's open $P_j$ by the others' sum gives an open neighborhood of the original total inside $G$.
+
+Since $e\notin G$, separation of a point and an open convex set gives a continuous linear $p$ with $p(e)<p(g)$ for every $g\in G$. Replace just $x_i$ by any $y\in P_i$. The other summands cancel and give $p(x_i)<p(y)$. A strict alternative exists for someone, so $p$ cannot vanish. Set $t_i=p(x_i)-p(e_i)$. Linearity and clearing balance the transfers, and the strict inequalities exclude all affordable strict improvements.
+\end{proof}
+
+\lead{Boundary of the result}The argument uses Mathlib's geometric Hahn--Banach theorem. It allows signed prices and lump-sum redistribution. It does not cover a strict contour that is open only relative to a closed orthant, nor does it require an equilibrium to exist for arbitrary initial wealth.
+\newpage
+\parthead{Two ways to lose efficiency}
+Both examples use one priced commodity and price one. Every household has a strictly increasing, locally nonsatiated objective in its own consumption with the external state fixed. The smallest witnesses here count the two distinct parties needed for a cross-consumer or cross-firm effect.
+
+\result{Proposition 3 (consumption)}
+Two households have endowments $(1,0)$ and realized utilities
+\[
+               U_1(a,b)=a+hb,\qquad U_2(a,b)=b.
+\]
+Each chooses its own consumption, taking the other's as fixed. The endowment is a clearing optimum for each individual budget. It admits a Pareto improvement if and only if $h\ge1$.
+\begin{proof}
+Every feasible alternative has $a+b=1$ and $a,b\ge0$. A gain requires $b>0$, and $1\le 1+(h-1)b$ then forces $h\ge1$. Conversely $(0,1)$ works throughout that range. At equality the first household is indifferent.
+\end{proof}
+
+\result{Proposition 4 (production)}
+A firm chooses $q\in[0,1]$. A second firm faces capacity $0\le z\le h(1-q)$, with $h\ge0$. Both sell their output for one per unit. A household owning both firms consumes their joint revenue and values each unit at one. At $(q,z)=(1,0)$ each firm maximizes profit taking the external state as given, and the household buys one. A feasible improvement exists if and only if $h>1$.
+\begin{proof}
+At $q=1$ the second firm has zero capacity. When $h\le1$, joint output satisfies $q+z\le q+h(1-q)\le1$. For $h>1$ the plan $(0,h)$ strictly increases consumption.
+\end{proof}
+\begin{center}
+\begin{tabular}{@{}lccc@{}}\toprule
+Possibility of improvement & $0\le h<1$ & $h=1$ & $h>1$\\\midrule
+Consumption spillover & No & Yes & Yes\\
+Production spillover & No & No & Yes\\\bottomrule
+\end{tabular}
+\end{center}
+\lead{Which hypothesis failed?}In the first example a comparison at $b=0$ cannot rank realized outcomes when $b$ changes. In the second, individual maximization at a given capacity does not imply maximization over the joint production set. Taking $h=2$ makes both failures strict. The threshold proofs concern these examples alone.
+\newpage
+\parthead{A common service and individual bills}
+A household consumes a private bundle $x_i$ and the common level $z\in Z$ of a service. Write $a(x_i)$ for the value of the private bundle, $C(z)$ for project cost and $r_i(z)$ for its personalized bill. Coalition $S$ can fund $(y,b)$ when
+\[
+                  \sum_{i\in S} a(y_i)+C(b)\le\sum_{i\in S}w_i .
+\]
+Members finance a full alternative project from their own resources. They cannot charge outsiders. Preferences depend on own private consumption and the common project. In particular an independent project does not change the production opportunities available to a coalition.
+
+A Lindahl allocation is feasible for $I$. Each household optimizes over \emph{both} arguments at expenditure $a(y)+r_i(b)$. The supply conditions are
+\[
+           r_i(b)\ge0,\qquad \sum_{i\in I} r_i(b)\le C(b)\quad(b\in Z).
+\]
+The latter rules out positive profit at any scale. This formulation includes linear personalized prices and permits nonlinear tariffs.
+
+\result{Theorem 5 (Foley-type core inclusion)}
+No nonempty coalition can strictly improve the utility of every member. If private valuation and bills are continuous and households are locally nonsatiated on the product space, no coalition can obtain a gain. In particular the allocation is Pareto efficient and $\sum_i r_i(z)=C(z)$.
+\begin{proof}
+For a funded deviation,
+\[
+ \sum_{i\in S}\big[a(y_i)+r_i(b)\big]
+ \le \sum_{i\in S}a(y_i)+C(b)\le\sum_{i\in S} w_i .
+\]
+Strict improvement for everyone contradicts this by optimality alone. Under the additional assumptions Lemma 1 excludes any gain, including a grand-coalition gain. At the chosen allocation each bill plus private expenditure exhausts income by the same lemma. Feasibility then requires total bills at least equal to cost. Supply gives the reverse inequality.
+\end{proof}
+
+\lead{Physical exchange}For a continuous linear $p$, put $a=p\circ d$, $w_i=p(e_i)$ and $C(b)=p(K(b))$, where $K$ is the project's input vector. Apply $p$ to physical balance $\sum_{i\in S}d(y_i)+K(b)=\sum_{i\in S}e_i$. This proves the required funding inequality even with many private goods. The result follows the public-good core argument of Foley (1970).
+\newpage
+\parthead{Pricing a shared facility}
+Consider shared cooling capacity $z\ge0$. Household $i$ has unrestricted numeraire $m$ and valuation
+\[
+                 u_i(m,z)=m+b_i z-a_i z^2,\qquad a_i\ge0 .
+\]
+A served user can always improve by increasing cash slightly, including at zero capacity. Fix any target $z$ for which all slopes $\rho_i=b_i-2a_i z$ are nonnegative. Let the unit cost be $c=\sum_i\rho_i$. This last equality is a restriction on the target when cost is exogenous.
+
+\result{Proposition 6 (construction)}
+The bills $r_i(y)=\rho_i y$ and cash holdings $m_i=w_i-\rho_i z$ give a Lindahl allocation at cost $C(y)=cy$.
+\begin{proof}
+For any affordable $(m,y)$,
+\begin{align*}
+ u_i(m_i,z)-u_i(m,y)
+ &=w_i-\rho_i y-m+a_i(y-z)^2 \\
+ &\ge0 .
+\end{align*}
+Nonnegative slopes imply nonnegative bills on the domain. Total bills match cost at every level, and private cash plus project cost exhausts aggregate wealth. Theorem 5 applies.
+\end{proof}
+
+\lead{A three-user instance}Take $z=2$ and $c=6$. The following entries are exact. A unit of additional capacity is worth three to the second user at the target, even though the first user has a larger linear coefficient.
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+User & $a_i$ & $b_i$ & $w_i$ & $\rho_i$ & bill & $m_i$\\\midrule
+First & 1 & 6 & 9 & 2 & 4 & 5\\
+Second & $1/2$ & 5 & 10 & 3 & 6 & 4\\
+Third & 1 & 5 & 7 & 1 & 2 & 5\\\midrule
+Total & & & 26 & 6 & 12 & 14\\\bottomrule
+\end{tabular}
+\end{center}
+For example, if the first two users depart, their personalized rates sum to five. Their joint project still costs six per unit. At level $y$, keeping both whole requires their original combined wealth plus $y+\tfrac32(y-2)^2$. They cannot finance this at any nonnegative level.
+
+\lead{Interpretation}Nonnegative rates allow us to drop outsiders' bills. A personalized subsidy could reverse that inequality. The construction presumes known valuations and says nothing about incentives to report them.
+\newpage
+\parthead{Personalized compensation for damage}
+A producer chooses a signed activity $q\in\R$, interpreted as a deviation from a reference operating schedule. Its private return is $\pi(q)=-k(q-b)^2$. Resident $i$ suffers damage $d_i q$ and receives a transfer $R_i$. Write
+\[
+ U_0=\pi(q)-\sum_iR_i,\qquad U_i=R_i-d_iq,\qquad
+ W(q)=\pi(q)-Dq,\quad D=\sum_i d_i.
+\]
+Transfers are unrestricted and balance by construction. Effects of either sign are allowed. Efficiency compares all pairs of activities and transfer vectors.
+
+\result{Theorem 7 (implementation)}
+An outcome $(q,R)$ is Pareto efficient exactly when $q$ maximizes $W$. Every such outcome is supported by personalized payments
+\[
+         T_i(y)=d_i y+L_i,\qquad L_i=R_i-d_i q .
+\]
+For $k>0$, a charge with aggregate slope $\tau$ induces the unique choice $q_\tau=b-\tau/(2k)$. This choice is efficient precisely when $\tau=D$.
+\begin{proof}
+Utilities sum to $W$. A Pareto gain would strictly increase this sum. Conversely if a move from $q$ to $y$ raises $W$, set $S_i=R_i+d_i(y-q)$. Residents are indifferent and the producer keeps the entire surplus increase. This proves the equivalence.
+
+The proposed schedules reproduce $R$ at $q$. After payments, the producer's objective is $W(y)-\sum_iL_i$, so it supports every efficient target. For uniqueness, completing the square gives
+\[
+ [\pi(q_\tau)-\tau q_\tau]-[\pi(y)-\tau y]=k(y-q_\tau)^2 .
+\]
+At positive curvature the right side vanishes only at $y=q_\tau$. The map from slope to choice is injective.
+\end{proof}
+
+\lead{Incidence}The aggregate rate alone selects the activity. The intercepts assign any desired distribution of its surplus. Even if each payment is observable, the efficient quantity alone cannot identify the separate rates without information on damages.
+
+\lead{Limits}A lower bound on output can make several rates implement the same corner. Restrictions on compensation can prevent the transfer used in the proof. Neither feature is imposed here.
+\newpage
+\parthead{What can bargaining recover?}
+Start at $(q,R)$ and consider $(y,S)$. The producer pays a fixed cost $F$ when the agreement is signed. A deal is acceptable if every resident weakly prefers it and the producer covers the fee while remaining whole.
+
+\result{Theorem 8 (exact participation threshold)}
+An acceptable agreement exists exactly when $F\le W(y)-W(q)$. For $k>0$, correcting $q_\tau$ to $q_D$ yields the threshold
+\[
+                  F_{\max}=W(q_D)-W(q_\tau)=\frac{(\tau-D)^2}{4k}.
+\]
+\begin{proof}
+Sum the participation inequalities to obtain necessity. For sufficiency, use $S_i=R_i+d_i(y-q)$. The producer receives $W(y)-W(q)$ before the fee. For the last identity apply the square formula at slope $D$ and substitute $q_\tau-q_D=(D-\tau)/(2k)$.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[x=1.42cm,y=.86cm]
+\foreach \v in {1,2,3,4}{
+ \draw[mist] (-4,\v)--(4,\v);
+ \node[left,font=\small] at (-4,\v) {\v};}
+\draw[ink,->] (-4,0)--(4.28,0);
+\draw[ink] (-4,0)--(-4,4.22);
+\foreach \v in {-4,-3,...,4}{\draw[ink] (\v,0)--(\v,-.08) node[below,font=\small] {$\v$};}
+\input{loss.tex}
+\draw[rust,densely dashed] (-3,0)--(-3,2.25)--(3,2.25)--(3,0);
+\foreach \v in {-3,3}{\fill[rust] (\v,2.25) circle (2.4pt);}
+\node[above,font=\small,text=rust] at (0,2.25) {fee ceiling $9/4$};
+\node[above right,font=\small,text=ink] at (-4,4.25) {Recoverable surplus};
+\node[below,font=\small] at (0,-.52) {Charge error $\tau-D$};
+\end{tikzpicture}
+\end{center}
+\captext{\textbf{Figure 1.} With $k=1$, $b=5$ and $D=3$, the unregulated choice is $5$ and the efficient choice is $7/2$. A zero rate and a rate of six destroy the same surplus. The curve joins exact rational evaluations.}
+
+\lead{Equality matters}At the threshold all gains are absorbed by the fee. Below it the producer can strictly gain while residents remain whole. This is a feasibility statement in the spirit of Coase (1960). It selects neither a bargaining protocol nor a unique division of the gains.
+\newpage
+\parthead{A pool with discrete membership}
+Each replica adds one member with endowment $+1$ of a signed service and one with endowment $-1$. A positive unit can be a surplus of compute capacity and a negative unit an obligation to serve demand. Any member can retain a signed imbalance $q$ at cost $kq^2$, $k>0$. Cash moves freely within a coalition. The numbers of members are integers, while cash and individual imbalances are divisible.
+
+For a group of $m$ positive and $\ell$ negative members, put $n=m+\ell$ and $d=m-\ell$. The group chooses retentions summing to $d$ and divides net output $-k\sum_j q_j^2$. A strict block requires every member to do better. The grand coalition can achieve zero by balancing all positions.
+
+\result{Lemma 9 (coalition test)}
+For $n>0$ a coalition with current total payoff $v$ blocks exactly when
+\[
+                         n v+k d^2<0 .
+\]
+\begin{proof}
+A strict block requires available output strictly above $v$. Any positive difference can be divided equally, so this is also sufficient. For any admissible retention vector,
+\[
+         \sum_j(nq_j-d)^2=n^2\sum_jq_j^2-nd^2\ge0 .
+\]
+Equality holds with $q_j=d/n$ for all $j$. Thus the exact worth is $-kd^2/n$, giving the test.
+\end{proof}
+
+Let $A_i$ and $B_j$ denote labelled payoffs on the two sides. Feasibility is $\sum_i A_i+\sum_j B_j\le0$. For subsets $S,T$ of the respective sides, let $m=|S|$ and $\ell=|T|$. The core imposes feasibility and
+\[
+ (m+\ell)\left(\sum_{i\in S}A_i+\sum_{j\in T}B_j\right)
+                         +k(m-\ell)^2\ge0. \tag{1}
+\]
+The empty coalition contributes $0\ge0$.
+
+\lead{Why labels matter}With one member of each sign a coalition can always reach zero. Thus $A_i+B_j\ge0$ for every pair. The sum of these $r^2$ inequalities is $r$ times aggregate payoff, which is nonpositive. Each pair therefore sums to zero. Fixing one partner in turn forces $A_i=t$ and $B_j=-t$. Equal treatment is a conclusion, even though a transfer vector could initially discriminate among all members.
+\newpage
+\parthead{Which coalition determines the radius?}
+\result{Theorem 10 (full finite core)}
+For every integer $r\ge1$, the core consists exactly of the labelled vectors
+\[
+              A_i=t,\quad B_j=-t,\qquad |t|\le \frac{k}{2r-1}.
+\]
+The interval strictly contracts under every increase in replication.
+\begin{proof}
+Equal treatment reduces (1) to
+\[
+        (m+\ell)(m-\ell)t+k(m-\ell)^2\ge0 .
+\]
+Balanced coalitions impose no further restriction. If $m>\ell$ the lower bound on $t$ is $-k(m-\ell)/(m+\ell)$. Since $m-\ell\ge1$ and $m+\ell\le 2r-1$, this bound is strongest at $(r,r-1)$. Interchanging the two signs gives the upper bound from $(r-1,r)$. These two coalitions exist, also for $r=1$. Conversely the interval satisfies every inequality and total payoff is zero. The positive endpoint at any $r$ is excluded at every larger replication.
+\end{proof}
+\begin{center}
+\begin{tikzpicture}[x=.95cm,y=2.06cm]
+\foreach \y in {-1,-.5,0,.5,1}{\draw[mist] (.55,\y)--(12.45,\y);}
+\foreach \y/\labely in {-1/-1,-.5/{-0.5},0/0,.5/{0.5},1/1}{
+\node[left,font=\small] at (.55,\y) {$\labely$};}
+\draw[rust,dashed] (.55,0)--(12.45,0);
+\input{bands.tex}
+\foreach \x in {1,...,12}{\node[font=\small] at (\x,-1.17) {\x};}
+\node[font=\small] at (6.5,-1.41) {Pairs of members $r$};
+\node[anchor=west,font=\small,text=ink] at (.55,1.19) {Admissible premium $t/k$};
+\node[anchor=west,font=\small,text=tealblue] at (4,.69) {Both endpoints belong to the core};
+\draw[tealblue,->] (6,.58)--(6,.14);
+\end{tikzpicture}
+\end{center}
+\captext{\textbf{Figure 2.} Each vertical segment is the entire normalized core at one replica count. The dashed line is the competitive outcome. Bounds were computed by enumerating coalition counts.}
+
+\lead{Example}At $r=3$ and $k=1$, a premium $1/4$ leaves a group of two positive and three negative members with $-1/4$. Its worth is $-1/5$. Each of its five members can gain $1/100$. At $t=1/5$ this group is indifferent and the allocation survives.
+\newpage
+\parthead{The competitive limit and the cost of error}
+At service price $p$, a member endowed with $s\in\{1,-1\}$ retains $q$, sells $s-q$ and receives $p(s-q)-kq^2$. In a competitive type allocation, retentions $a,b$ clear, so $a+b=0$, and maximize each type's return. The two realized payoffs are $t,-t$. This definition compares equal-treatment, efficient payoffs across economies of different sizes.
+
+\result{Theorem 11 (Edgeworth equivalence)}
+For $k>0$, a type payoff survives every finite replication if and only if it is competitive. The only such premium is zero.
+\begin{proof}
+At $q=0$ the two types can earn $p$ and $-p$. Hence $t=p$. If $p\ne0$, choosing $-p/(2k)$ improves the positive type's payoff by $p^2/(4k)$ over $p$, an impossibility. At zero price, zero retention is optimal and clears. On the core side zero belongs to every interval. For $t\ne0$ choose a natural $n>k/|t|$. At $r=n+1$ the interval excludes $t$.
+\end{proof}
+
+\result{Corollary 12 (a charge indexed to the premium)}
+Suppose a contract uses $\tau=D+t$ and the same $k$ in the activity problem and the pool. Then
+\[
+ (t,-t)\text{ is in the }r\text{-replica core}
+ \quad\Longleftrightarrow\quad
+ W(q_D)-W(q_{D+t})\le\frac{k}{4(2r-1)^2}.
+\]
+\begin{proof}
+Theorem 8 gives $t^2/(4k)$. Multiplying by $4k$ and taking the nonnegative square root yields precisely Theorem 10. Either endpoint attains equality.
+\end{proof}
+
+\lead{What the equivalence explains}A transfer of order $1/r$ can persist even when everyone on a side faces the same terms. At a quadratic optimum, its welfare cost as a marginal charge error is of order $1/r^2$. For $k=1$ and three pairs the largest such cost is $1/100$. A fee above this amount prevents a voluntary correction at every core premium.
+
+\lead{Comparison}Debreu and Scarf (1963) study replica cores in pure exchange. Here a specific transferable-utility technology makes the finite interval calculable. The public service of Theorem 5 is a separate economy. Core inclusion there provides no converse for arbitrary public goods.
+\newpage
+\parthead{Granular assumption record}
+Each name below is in the Lean namespace \id{Welfare}. Scalars are real. A population $I$ is finite wherever a population sum or grand coalition occurs. A named subset is a finite set. The bundle and project types are arbitrary. Continuity and local nonsatiation require topologies on their domains. $E$ denotes a real normed space and $p$ a continuous linear functional. All variables not constrained below are arbitrary in their stated domains.
+
+\lead{Demand, production and separation}The predicate \id{Best} includes affordability. \id{LNS} means membership in the closure of the strict upper contour at every point. \id{Contours} consists of target admissibility, convex weak contours, open strict contours and the strict mixture condition in Section 3.
+
+\noindent{\rechead
+\record{demandBridge}{A relation represented by the specified real utility on every pair.}
+\record{weakBill}{Best choice, LNS, continuous expenditure and a weakly preferred alternative.}
+\record{excess}{Best choices, LNS and continuous expenditures for all agents. A gain on the specified subset.}
+\record{first}{Continuous bundle map. Feasible output maximizing revenue, clearing, total income equal to resource value, individual optimality and LNS.}
+\record{relationFirst}{As in \id{first} with represented best-bundle choices, a feasible alternative and unanimous weak preference for it.}
+\record{totalsConvex}{Contours at the prescribed allocation.}
+\record{totalsOpen}{Contours at the prescribed allocation.}
+\record{second}{Contours, clearing, aggregate endowment outside the set of gain totals, and an admissible strict alternative for some agent.}
+\bottomrule\end{tabular}}
+
+\lead{Public provision}Write $L$ for the four fields of \id{Lindahl} in Section 5, and $H$ for continuity of $a$ and every $r_i$ plus product-space LNS for every household. Funding of a deviation means \id{Affordable} at the indicated level.
+
+\noindent{\rechead
+\record{cover}{$L$ and a funded coalition deviation.}
+\record{core}{$L$, a nonempty coalition and a funded deviation.}
+\record{strongCore}{$L$, $H$ and a funded coalition deviation.}
+\record{publicEfficient}{$L$ and $H$.}
+\record{funding}{$L$ and $H$.}
+\record{physicalCore}{Continuous bundle map, physical clearing, nonnegative bills, supply bound at input value, demand at endowment value, continuous bills, LNS, physical coalition balance.}
+\record{serviceLNS}{Arbitrary coefficients and a user, with real cash and nonnegative service.}
+\record{servicePrices}{$a_i\ge0$ and $b_i-2a_i z\ge0$ for every user, $z\ge0$. Unit cost defined by the rates.}
+\bottomrule\end{tabular}}
+\newpage
+\parthead{Assumptions and replication checks}
+The symbols $q,b,\tau,d,R,F$ follow Sections 7--8. The predicates \id{Efficient} and \id{PoolCore} quantify over all alternative transfer plans and all pairs of labelled subsets, respectively. Counts $n,r,s,m,\ell$ are natural numbers.
+
+\noindent{\rechead
+\record{cashLNS}{Any additive constant in real cash utility.}
+\record{levelLNS}{Any additive constant on the nonnegative half-line.}
+\record{consumption}{Any coefficient $h$. Endowments, budgets and feasibility as in Section 4.}
+\record{production}{Any $h$ in the algebraic test. The economic capacity interpretation uses $h\ge0$.}
+\record{accounting}{Arbitrary activity, curvature, center, damage vector and transfers.}
+\record{paretoIff}{Same domains. Unrestricted activity and transfers.}
+\record{pigou}{Same domains. Charges are summed linear damages.}
+\record{implement}{Efficiency of the specified outcome.}
+\record{squareGap}{$k>0$. Any center, rate and test activity.}
+\record{taxedIff}{$k>0$. Any center, rate and candidate optimizer.}
+\record{exactTax}{$k>0$. Activity fixed at the taxed choice.}
+\record{loss}{$k>0$. Arbitrary damage vector, center and rate.}
+\record{bargain}{Any two activities, fee, curvature, center, initial transfers and damages.}
+\record{dealIff}{$k>0$. Move from the taxed to the efficient choice.}
+\midrule
+\record{unanimous}{$n>0$. Any $k$, imbalance and labelled payoffs.}
+\record{blockIff}{$n>0$, $k\ge0$. Any imbalance and total payoff.}
+\record{pairZero}{PoolCore for the specified profiles and one index of each type.}
+\record{imbalance}{$\ell<m\le r$, $k\ge0$, $-k\le(2r-1)t$.}
+\record{radius}{$r>0$, $k\ge0$, constant type payoffs $t,-t$.}
+\record{coreIff}{$r>0$, $k\ge0$, arbitrary labelled profiles.}
+\record{shrinks}{$0<r<s$, $k>0$, arbitrary type premium.}
+\record{competitiveIff}{$k>0$, arbitrary type premium.}
+\record{edgeworth}{$k>0$. The intersection ranges over all positive counts.}
+\record{lossBand}{$r>0$, $k>0$, common curvature and charge $D+t$.}
+\bottomrule\end{tabular}}
+
+\lead{Proof audit}Lean checks all 40 declarations. The dependency report lists only propositional extensionality, classical choice and quotient soundness. No computed grid is used as a premise. The executable tests separately exercise boundary cases and generate the two figures.
+\newpage
+\parthead{Reproduction and sources}
+The proof sources separate the abstract price argument, the spillover calculations and the replica model. The final module constructs the shared facility, relates physical to monetary feasibility, and combines the finite radius with the damage calculation. The accompanying assumption record uses the declaration names so each claim can be inspected at its full type.
+
+\lead{Independent checks}The companion program uses rational arithmetic. To recover the endpoints, it forms worth for every imbalanced count pair and optimizes the implied lower and upper bounds separately. It also tests all labelled profiles with coordinates in $\{-2,-1,0,1,2\}/(2r-1)$ for $r=1,2,3$. This second test imposes no symmetry before checking feasibility and coalition constraints.
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}\toprule
+Test family & Cases\\\midrule
+Spillover coefficients, each on a 17-point grid & 49\\
+Public-service coalitions and levels & 567\\
+Damage schedules and charge choices & 666\\
+Participation inequalities at three fees per case & 1,998\\
+Imbalanced count pairs across 120 pool economies & 68,880\\
+Labelled profiles across three replica counts & 16,275\\\bottomrule
+\end{tabular}
+\end{center}
+The two plots use rounded display coordinates after the comparisons. The pool diagram uses endpoints from count enumeration. The welfare curve evaluates the original objective before checking the square formula.
+
+\lead{Relation to the literature}The expenditure argument and support construction are classical. The consumer interface follows the best-bundle formulation in Formal Economics. The separation proof works directly with aggregate gains. The quantitative contribution studied here is the complete labelled core for the signed pool and its conditional translation into a sharp bargaining threshold. No priority claim is needed for the general rate of core convergence.
+
+\section*{\color{ink}References}
+\small
+\noindent Coase, R. H. (1960). \href{https://doi.org/10.1086/466560}{The problem of social cost}. \emph{Journal of Law and Economics} 3, 1--44.\par
+\noindent Debreu, G. and H. Scarf (1963). \href{https://doi.org/10.2307/2525306}{A limit theorem on the core of an economy}. \emph{International Economic Review} 4, 235--246.\par
+\noindent Foley, D. K. (1970). \href{https://doi.org/10.2307/1909241}{Lindahl's solution and the core of an economy with public goods}. \emph{Econometrica} 38, 66--72.\par
+\noindent Formal Economics (2026). \href{https://formal-economics.github.io/e/V65Y/}{The prime problem and the demand}. Consumer demand and duality.\par
+\noindent Pigou, A. C. (1920). \emph{The Economics of Welfare}. Macmillan, London.\par
+\end{document}
